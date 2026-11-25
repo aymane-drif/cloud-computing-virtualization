@@ -82,6 +82,11 @@ mais rien n'oblige à y passer.
 
 ## Mise en route
 
+> **Poste Windows ?** Suivez [`docs/installation-windows.md`](docs/installation-windows.md)
+> plutôt que cette section. Il part de zéro : virtualisation, WSL 2, Docker Desktop,
+> `vm.max_map_count`, fins de ligne, et le premier test de bout en bout.
+
+
 ```bash
 cp .env.example .env     # changez les mots de passe
 ./scripts/preparer.sh    # vérifie le système, génère les certificats

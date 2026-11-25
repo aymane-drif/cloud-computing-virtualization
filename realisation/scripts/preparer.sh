@@ -31,6 +31,29 @@ regle_max_map_count() {
     return 1
   fi
 
+  # Cas 2 : Docker Desktop sous Windows. Les conteneurs tournent dans la
+  # distribution WSL "docker-desktop", pas sur l'hote.
+  if [ "$MOTEUR" = "docker" ] && command -v wsl.exe >/dev/null 2>&1; then
+    echo "   Docker Desktop detecte : lecture dans la distribution docker-desktop."
+    lu=$(wsl.exe -d docker-desktop sysctl -n vm.max_map_count 2>/dev/null | tr -d "\r")
+    if [ -n "$lu" ] && [ "$lu" -ge 262144 ]; then
+      echo "   ${lu}, suffisant."
+      return 0
+    fi
+    echo "   ${lu:-illisible}, insuffisant. Application pour cette session..."
+    wsl.exe -d docker-desktop sysctl -w vm.max_map_count=262144 >/dev/null 2>&1
+    lu=$(wsl.exe -d docker-desktop sysctl -n vm.max_map_count 2>/dev/null | tr -d "\r")
+    if [ -n "$lu" ] && [ "$lu" -ge 262144 ]; then
+      echo "   applique : ${lu}"
+      echo "   ATTENTION : ce reglage est perdu au prochain redemarrage."
+      echo "   Pour le rendre permanent, voir docs/installation-windows.md section 5."
+      return 0
+    fi
+    echo "   echec. A faire a la main :"
+    aide_max_map_count
+    return 1
+  fi
+
   # Cas 2 : pas de sysctl ici. Si podman est la, la valeur qui compte est
   # celle de la VM.
   if command -v podman >/dev/null 2>&1; then
