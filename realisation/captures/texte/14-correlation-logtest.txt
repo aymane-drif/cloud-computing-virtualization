@@ -1,0 +1,15 @@
+# Preuve 14 : la regle de correlation 100120 au-dela du seuil
+# docker compose / 2026-12-08T09:45:23Z
+
+  Seuil : 25 refus en 30 s, meme user, meme source. On en injecte 26.
+
+**Phase 3: Completed filtering (rules).
+	id: '100120'
+	level: '10'
+	description: 'Dossiers : enumeration probable, m.bennani depuis 172.30.0.50.'
+	groups: '['app_metier', 'dossiers', 'attack', 'enumeration']'
+	firedtimes: '1'
+	frequency: '25'
+	mail: 'False'
+	mitre.id: '['T1087']'
+	mitre.tactic: '['Discovery']'

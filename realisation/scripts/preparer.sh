@@ -103,13 +103,16 @@ echo "== 4. Certificats =="
 if [ -f config/wazuh_indexer_ssl_certs/root-ca.pem ]; then
   echo "   deja generes, on garde."
 else
-  # Lance a la main, hors du cycle 'up' : voir le commentaire du service
-  # generator dans docker-compose.yml.
-  $CE --profile setup run --rm generator
-  cp config/wazuh_indexer_ssl_certs/root-ca.pem \
-     config/wazuh_indexer_ssl_certs/root-ca-manager.pem
-  echo "   generes."
+  # On n'utilise PAS l'image wazuh-certs-generator : elle ne contient pas
+  # l'outil de generation, elle le telecharge depuis un bucket Wazuh au
+  # moment de l'execution, et echoue avec "The tool to create the
+  # certificates does not exist in any bucket" des que ce bucket ne repond
+  # pas. Fabriquer des cles locales ne doit pas dependre du reseau.
+  ./scripts/certificats.sh
 fi
+
+echo "== 5. Comptes de l'indexeur =="
+./scripts/utilisateurs.sh
 
 echo
 echo "Pret. Demarrage : ./scripts/demarrer.sh"

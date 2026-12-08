@@ -1,0 +1,71 @@
+# Preuve 9 : sans nos regles, l'enumeration passe inapercue
+# docker compose / 2026-12-08T09:42:53Z
+
+  hote-c reconnecte au gestionnaire
+alertes 100120 avant l attaque :
+7
+2026-12-08T09:43:32.124Z debut 05-enumeration m.bennani vers http://hote-c:8080
+
+==============================================================
+  05-enumeration m.bennani vers http://hote-c:8080
+  debut : 2026-12-08T09:43:32.124Z
+==============================================================
+
+  DOS-000900 -> 403
+  DOS-000901 -> 403
+  DOS-000902 -> 403
+  DOS-000903 -> 403
+  DOS-000904 -> 403
+  DOS-000905 -> 403
+  DOS-000906 -> 403
+  DOS-000907 -> 403
+  DOS-000908 -> 403
+  DOS-000909 -> 403
+  DOS-000910 -> 403
+  DOS-000911 -> 403
+  DOS-000912 -> 403
+  DOS-000913 -> 403
+  DOS-000914 -> 403
+  DOS-000915 -> 403
+  DOS-000916 -> 403
+  DOS-000917 -> 403
+  DOS-000918 -> 403
+  DOS-000919 -> 403
+  DOS-000920 -> 403
+  DOS-000921 -> 403
+  DOS-000922 -> 403
+  DOS-000923 -> 403
+  DOS-000924 -> 403
+  DOS-000925 -> 403
+  DOS-000926 -> 403
+  DOS-000927 -> 403
+  DOS-000928 -> 403
+  DOS-000929 -> 403
+  DOS-000930 -> 403
+  DOS-000931 -> 403
+  DOS-000932 -> 403
+  DOS-000933 -> 403
+  DOS-000934 -> 403
+  DOS-000935 -> 403
+  DOS-000936 -> 403
+  DOS-000937 -> 403
+  DOS-000938 -> 403
+  DOS-000939 -> 403
+2026-12-08T09:43:44.982Z fin 05-enumeration
+
+--- 05-enumeration termine a 2026-12-08T09:43:44.982Z ---
+
+40 refus produits sur 40 requetes.
+
+Seuil de la regle 100120 : 25 refus en 30 secondes, meme user, meme source.
+
+SANS nos regles  : aucune alerte. C'est la preuve 9, a capturer maintenant.
+AVEC nos regles  : alerte 100120 niveau 10. C'est la preuve 10.
+  les evenements sont-ils bien arrives malgre l'absence d'alerte ?
+5117 /var/log/app-metier/access.json
+--- 3 dernieres lignes ---
+{"ts": "2026-12-08T09:43:58.603Z", "app": "dossiers", "user": "m.bennani", "src_ip": "172.30.0.31", "action": "consult", "dossier_id": "DOS-000081", "status": 200, "latency_ms": 23}
+{"ts": "2026-12-08T09:44:01.120Z", "app": "dossiers", "user": "s.alaoui", "src_ip": "172.30.0.31", "action": "consult", "dossier_id": "DOS-000839", "status": 200, "latency_ms": 33}
+{"ts": "2026-12-08T09:44:02.921Z", "app": "dossiers", "user": "s.alaoui", "src_ip": "172.30.0.31", "action": "consult", "dossier_id": "DOS-000823", "status": 200, "latency_ms": 35}
+alertes 100120 apres l attaque (doit egaler le compte avant) :
+7

@@ -1,0 +1,20 @@
+# Preuve 12 : wazuh-logtest montre notre decodeur sur la ligne du mode degrade
+# docker compose / 2026-12-08T09:45:19Z
+
+**Phase 2: Completed decoding.
+	name: 'dossiers'
+	action: 'consult'
+	dossier_id: 'DOS-004912'
+	dstuser: 'm.bennani'
+	srcip: '172.30.0.50'
+	status: '403'
+
+**Phase 3: Completed filtering (rules).
+	id: '100160'
+	level: '3'
+	description: 'Dossiers (mode degrade) : acces refuse pour m.bennani.'
+	groups: '['app_metier', 'dossiers', 'access_denied']'
+	firedtimes: '1'
+	mail: 'False'
+**Alert to be generated.
+

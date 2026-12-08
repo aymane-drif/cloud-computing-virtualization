@@ -35,7 +35,11 @@
       "title": "Alertes niveau >= 10",
       "gridPos": { "h": 9, "w": 8, "x": 16, "y": 0 },
       "datasource": { "type": "grafana-opensearch-datasource" },
-      "options": { "colorMode": "background", "graphMode": "area" },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false }
+      },
       "fieldConfig": {
         "defaults": {
           "thresholds": {
@@ -53,7 +57,9 @@
           "query": "rule.level:>=10",
           "timeField": "timestamp",
           "metrics": [{ "id": "1", "type": "count" }],
-          "bucketAggs": []
+          "bucketAggs": [
+            { "id": "2", "type": "date_histogram", "field": "timestamp", "settings": { "interval": "auto" } }
+          ]
         }
       ]
     },
@@ -88,9 +94,17 @@
           "query": "rule.level:>=3",
           "timeField": "timestamp",
           "metrics": [
-            { "id": "1", "type": "raw_document", "settings": { "size": "30" } }
+            { "id": "1", "type": "raw_data", "settings": { "size": "30" } }
           ],
           "bucketAggs": []
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": { "names": ["timestamp", "agent.name", "rule.level", "rule.id", "rule.description"] }
+          }
         }
       ]
     }

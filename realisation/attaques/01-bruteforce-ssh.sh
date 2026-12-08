@@ -1,7 +1,8 @@
 #!/bin/bash
 # Scenario 1 : force brute SSH.
-# Couvert par le jeu de regles livre (5710, 5712). Rien a ecrire de notre cote.
-# Attendu : alerte de niveau 10, regle 5712, agent hote-a.
+# Couvert par le jeu de regles livre (5760, 5763). Rien a ecrire de notre cote.
+# 5712 ne vise que les comptes inexistants ; ici operateur existe.
+# Attendu : alerte de niveau 10, regle 5763, agent hote-a.
 set -u
 source "$(dirname "$0")/00-lib.sh"
 
@@ -24,4 +25,4 @@ for i in $(seq 1 "$TENTATIVES"); do
 done
 
 marquer_fin "01-bruteforce-ssh"
-echo "Attendu : regle 5712, niveau 10, 'Multiple authentication failures'"
+echo "Attendu : regle 5763, niveau 10, 'sshd: brute force trying to get access to the system. Authentication failed.'"

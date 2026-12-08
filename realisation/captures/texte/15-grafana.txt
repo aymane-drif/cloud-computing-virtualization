@@ -1,0 +1,8 @@
+# Preuve 15 : Grafana lit bien l'indexeur
+# docker compose / 2026-12-08T09:45:25Z
+
+{
+  "database": "ok",
+  "version": "11.3.0",
+  "commit": "d9455ff7db73b694db7d412e49a68bec767f2b5a"
+}

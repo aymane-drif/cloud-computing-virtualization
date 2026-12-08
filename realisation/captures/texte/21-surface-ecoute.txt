@@ -1,0 +1,16 @@
+# Preuve 21 : seuls Grafana et la console sont joignables depuis l'hote
+# docker compose / 2026-12-08T13:08:57Z
+
+ports publies par la composition :
+grafana 0.0.0.0:3000->3000/tcp
+wazuh-dashboard 0.0.0.0:8443->5601/tcp
+
+connexion depuis l'hote :
+  3000 ouvert
+  8443 ouvert
+  1514 ferme
+  1515 ferme
+  5601 ferme
+  9200 ferme
+  55000 ferme
+Attendu : 3000 et 8443 ouverts, tout le reste ferme.

@@ -1,0 +1,34 @@
+18 scenarios depouilles -> C:\Users\pc\Desktop\ISMAGI\Cloud Computing and Virtualization\Projets-Cloud\04-Sujet-13-Surveillance\realisation\mesures\latences.csv
+
+scenario                                     regle  niv  detect s  notif s
+---------------------------------------------------------------------------
+01-bruteforce-ssh vers hote-a                 5763   10     36.37         
+02-escalade-sudo sur hote-b                   5405    5      4.05         
+03-integrite-binaire sur hote-a                550    7      0.75         
+04-scan-ports vers hote-b                                                 
+05-enumeration m.bennani vers http://hote-                                
+05-enumeration m.bennani vers http://hote-  100120   10      8.72         
+01-bruteforce-ssh vers hote-a                 5763   10     30.98         
+06-faux-positif (doit rester silencieux)                                  
+07-contournement-lent (doit echapper a la                                 
+01-bruteforce-ssh vers hote-a                 5763   10     32.69         
+06-faux-positif (doit rester silencieux)                                  
+01-bruteforce-ssh vers hote-a                 5763   10     36.45         
+02-escalade-sudo sur hote-b                   5405    5      4.75         
+06-faux-positif (doit rester silencieux)                                  
+01-bruteforce-ssh vers hote-a                 5763   10     33.08         
+04-scan-ports vers hote-b                   100181   10      9.39         
+06-faux-positif (doit rester silencieux)                                  
+01-bruteforce-ssh vers hote-a                 5763   10     30.91     8.75
+
+Latence de detection : mediane 30.91 s, etendue 0.75 a 36.45 s sur 11 mesures
+A reporter tel quel dans le rapport. Pas de moyenne, pas de valeur unique.
+
+Non detectes (attendu pour 06 et 07) :
+  - 04-scan-ports vers hote-b
+  - 05-enumeration m.bennani vers http://hote-c:8080
+  - 06-faux-positif (doit rester silencieux)
+  - 07-contournement-lent (doit echapper a la regle 100120)
+  - 06-faux-positif (doit rester silencieux)
+  - 06-faux-positif (doit rester silencieux)
+  - 06-faux-positif (doit rester silencieux)

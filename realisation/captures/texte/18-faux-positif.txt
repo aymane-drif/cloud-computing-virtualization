@@ -1,0 +1,20 @@
+# Preuve 18 : un faux positif provoque ne declenche AUCUNE alerte grave
+# docker compose / 2026-12-08T11:38:17Z
+
+2026-12-08T11:42:28.558Z debut 06-faux-positif (doit rester silencieux)
+
+==============================================================
+  06-faux-positif (doit rester silencieux)
+  debut : 2026-12-08T11:42:28.558Z
+==============================================================
+
+  trois echecs d'authentification espaces, comme un humain qui se trompe
+  quatre consultations hors plage, comme un agent qui se trompe de dossier
+2026-12-08T11:43:28.593Z fin 06-faux-positif
+
+--- 06-faux-positif termine a 2026-12-08T11:43:28.593Z ---
+
+Attendu : AUCUNE alerte de niveau >= 10.
+Si une alerte apparait, le seuil de 100120 ou de 5763 est trop bas.
+--- alertes de niveau >= 10 depuis 2026-12-08T11:42:27Z (doit etre 0) ---
+0

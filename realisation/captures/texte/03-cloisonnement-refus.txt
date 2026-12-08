@@ -1,0 +1,6 @@
+# Preuve 3 : le parc ne joint PAS l'indexeur
+# docker compose / 2026-12-08T09:39:26Z
+
+OK : connexion refusee ou expiree depuis hote-a vers wazuh-indexer:9200
+code de sortie curl : 28
+soc-sujet13_net-soc internal=true

@@ -5,9 +5,11 @@
 
   Plage d'identifiants 100100 a 100199 : reservee aux regles locales.
 
-  Scenarios 1 a 4 : deliberement absents de ce fichier. Ils sont couverts par le
+  Scenarios 1 a 3 : deliberement absents de ce fichier. Ils sont couverts par le
   jeu livre (sshd, sudo, syscheck), et c'est le point du rapport : montrer ce
   qui marche sans nous, puis montrer ce qui ne marche pas sans nous.
+  Scenario 4 (balayage) devait l'etre aussi ; la mesure a montre que non, voir
+  le groupe sshd plus bas.
 -->
 
 <group name="app_metier,dossiers,">
@@ -23,7 +25,7 @@
        Niveau 3 : visible dans la console, ne reveille personne. -->
   <rule id="100110" level="3">
     <if_sid>100100</if_sid>
-    <field name="status">^403$</field>
+    <status>^403$</status>
     <description>Dossiers : acces refuse pour $(user) sur $(dossier_id).</description>
     <group>access_denied,</group>
   </rule>
@@ -41,8 +43,8 @@
        phenomene et merite une autre regle. -->
   <rule id="100120" level="10" frequency="25" timeframe="30">
     <if_matched_sid>100110</if_matched_sid>
-    <same_field>data.user</same_field>
-    <same_field>data.src_ip</same_field>
+    <same_field>user</same_field>
+    <same_field>src_ip</same_field>
     <description>Dossiers : enumeration probable, $(user) depuis $(src_ip).</description>
     <mitre>
       <id>T1087</id>
@@ -59,8 +61,8 @@
 
   <rule id="100160" level="3">
     <if_sid>100150</if_sid>
-    <field name="status">^403$</field>
-    <description>Dossiers (mode degrade) : acces refuse pour $(user).</description>
+    <status>^403$</status>
+    <description>Dossiers (mode degrade) : acces refuse pour $(dstuser).</description>
     <group>access_denied,</group>
   </rule>
 
@@ -73,12 +75,42 @@
 
 </group>
 
+<group name="sshd,recon,">
+
+  <!-- 5. Scenario 4 : balayage de ports. En conteneur, pas de journal pare-feu
+       (iptables -j LOG ecrit dans le noyau de l'hote). Reste sshd, mais le jeu
+       livre classe chaque sonde en 5722, niveau 0 : sans nous, rien ne remonte.
+       Une sonde ouvre le port 22 et referme sans banniere SSH : sshd ecrit
+       "Connection closed by <ip> port <n>", sans [preauth] (echec de mot de
+       passe) ni "Disconnected from user" (session normale).
+       Niveau 2 et non 0 : Wazuh ne garde pas les evenements de niveau 0 pour la
+       correlation. 2 reste sous log_alert_level (3), donc invisible en console. -->
+  <rule id="100180" level="2">
+    <if_sid>5722</if_sid>
+    <regex>^Connection closed by \S+ port \d+$</regex>
+    <description>sshd : connexion refermee sans banniere SSH (sonde).</description>
+  </rule>
+
+  <!-- Un balayage produit 17 sondes en 16 s ; une connexion legitime, aucune.
+       10 en 60 s depuis la meme source laisse une large marge des deux cotes. -->
+  <rule id="100181" level="10" frequency="10" timeframe="60">
+    <if_matched_sid>100180</if_matched_sid>
+    <same_srcip />
+    <description>sshd : balayage de ports probable depuis $(srcip).</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>attack,recon,</group>
+  </rule>
+
+</group>
+
 <!--
   Reglage de confort pour la demonstration.
-  La regle livree 5712 (force brute SSH) exige 8 echecs en 120 secondes.
+  La regle livree 5763 (force brute SSH, compte existant) exige 8 echecs en 120 s.
   Le script 01 en produit 20 en 30 secondes, donc elle se declenche telle quelle
   et on ne la touche pas. Elle est listee ici uniquement pour que le lecteur du
   depot sache qu'on l'a verifiee et pas surchargee.
 
-  <rule id="5712" level="10" frequency="8" timeframe="120" overwrite="yes"> ... </rule>
+  <rule id="5763" level="10" frequency="8" timeframe="120" overwrite="yes"> ... </rule>
 -->

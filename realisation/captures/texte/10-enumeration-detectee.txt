@@ -1,0 +1,63 @@
+# Preuve 10 : avec nos regles, la regle 100120 se declenche
+# docker compose / 2026-12-08T09:44:37Z
+
+1
+(doit etre > 0 : les regles reelles sont bien en place)
+2026-12-08T09:44:39.328Z debut 05-enumeration m.bennani vers http://hote-c:8080
+
+==============================================================
+  05-enumeration m.bennani vers http://hote-c:8080
+  debut : 2026-12-08T09:44:39.328Z
+==============================================================
+
+  DOS-000900 -> 403
+  DOS-000901 -> 403
+  DOS-000902 -> 403
+  DOS-000903 -> 403
+  DOS-000904 -> 403
+  DOS-000905 -> 403
+  DOS-000906 -> 403
+  DOS-000907 -> 403
+  DOS-000908 -> 403
+  DOS-000909 -> 403
+  DOS-000910 -> 403
+  DOS-000911 -> 403
+  DOS-000912 -> 403
+  DOS-000913 -> 403
+  DOS-000914 -> 403
+  DOS-000915 -> 403
+  DOS-000916 -> 403
+  DOS-000917 -> 403
+  DOS-000918 -> 403
+  DOS-000919 -> 403
+  DOS-000920 -> 403
+  DOS-000921 -> 403
+  DOS-000922 -> 403
+  DOS-000923 -> 403
+  DOS-000924 -> 403
+  DOS-000925 -> 403
+  DOS-000926 -> 403
+  DOS-000927 -> 403
+  DOS-000928 -> 403
+  DOS-000929 -> 403
+  DOS-000930 -> 403
+  DOS-000931 -> 403
+  DOS-000932 -> 403
+  DOS-000933 -> 403
+  DOS-000934 -> 403
+  DOS-000935 -> 403
+  DOS-000936 -> 403
+  DOS-000937 -> 403
+  DOS-000938 -> 403
+  DOS-000939 -> 403
+2026-12-08T09:44:52.421Z fin 05-enumeration
+
+--- 05-enumeration termine a 2026-12-08T09:44:52.421Z ---
+
+40 refus produits sur 40 requetes.
+
+Seuil de la regle 100120 : 25 refus en 30 secondes, meme user, meme source.
+
+SANS nos regles  : aucune alerte. C'est la preuve 9, a capturer maintenant.
+AVEC nos regles  : alerte 100120 niveau 10. C'est la preuve 10.
+{"timestamp":"2026-12-08T09:44:48.046+0000","rule":{"level":10,"description":"Dossiers : enumeration probable, m.bennani depuis 172.19.0.3.","id":"100120","mitre":{"id":["T1087"],"tactic":["Discovery"],"technique":["Account Discovery"]},"frequency":25,"firedtimes":1,"mail":false,"groups":["app_metier","dossiers","attack","enumeration"]},"agent":{"id":"002","name":"hote-c","ip":"172.19.0.6"},"manager":{"name":"wazuh-manager"},"id":"1796723088.1150961","previous_output":"{\"ts\":\"2026-12-08T09:44:46.682Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000922\",\"status\":403,\"latency_ms\":4}\n{\"ts\":\"2026-12-08T09:44:47.000Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000923\",\"status\":403,\"latency_ms\":12}\n{\"ts\":\"2026-12-08T09:44:47.639Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000925\",\"status\":403,\"latency_ms\":15}\n{\"ts\":\"2026-12-08T09:44:47.319Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000924\",\"status\":403,\"latency_ms\":6}\n{\"ts\":\"2026-12-08T09:44:46.362Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000921\",\"status\":403,\"latency_ms\":13}\n{\"ts\":\"2026-12-08T09:44:46.041Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000920\",\"status\":403,\"latency_ms\":8}\n{\"ts\":\"2026-12-08T09:44:45.722Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000919\",\"status\":403,\"latency_ms\":7}\n{\"ts\":\"2026-12-08T09:44:45.404Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000918\",\"status\":403,\"latency_ms\":9}\n{\"ts\":\"2026-12-08T09:44:45.083Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000917\",\"status\":403,\"latency_ms\":7}\n{\"ts\":\"2026-12-08T09:44:44.762Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000916\",\"status\":403,\"latency_ms\":18}\n{\"ts\":\"2026-12-08T09:44:44.443Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000915\",\"status\":403,\"latency_ms\":3}","full_log":"{\"ts\":\"2026-12-08T09:44:47.957Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000926\",\"status\":403,\"latency_ms\":11}","decoder":{"name":"json"},"data":{"action":"consult","status":"403","ts":"2026-12-08T09:44:47.957Z","app":"dossiers","user":"m.bennani","src_ip":"172.19.0.3","dossier_id":"DOS-000926","latency_ms":"11"},"location":"/var/log/app-metier/access.json"}

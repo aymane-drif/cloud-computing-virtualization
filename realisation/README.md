@@ -88,10 +88,41 @@ mais rien n'oblige à y passer.
 
 
 ```bash
-cp .env.example .env     # changez les mots de passe
-./scripts/preparer.sh    # vérifie le système, génère les certificats
+cp .env.example .env     # changez les mots de passe AVANT la suite
+./scripts/preparer.sh    # système, certificats, comptes de l'indexeur
 ./scripts/demarrer.sh    # démarre dans l'ordre : indexeur, gestionnaire, interfaces, parc
 ./scripts/verifier.sh    # point de contrôle du jour 1
+```
+
+Ou, pour enchaîner toute la campagne de preuves d'un coup :
+
+```bash
+./scripts/campagne.sh            # tout : préparation, démarrage, les 19 preuves
+./scripts/campagne.sh preuves    # saute le démarrage, rejoue seulement les preuves
+./scripts/campagne.sh 9          # une seule preuve, par son numéro
+```
+
+Sous Windows, `lancer-campagne.bat` fait la même chose en double-clic.
+
+Chaque preuve laisse un transcrit texte dans `captures/texte/`. C'est voulu :
+une capture d'écran de terminal est illisible une fois réduite dans un rapport
+et ne se cite pas. Les captures d'écran restent nécessaires pour la console
+Wazuh et Grafana, où l'interface *est* la preuve.
+
+### Sur une machine qui vient de cloner le dépôt
+
+Cinq fichiers ne sont jamais commités, parce qu'ils contiennent des secrets ou
+en dérivent : `.env`, `config/wazuh/manager/authd.pass`,
+`config/wazuh/indexer/internal_users.yml` et le contenu de
+`config/wazuh_indexer_ssl_certs/`.
+
+`preparer.sh` les régénère tous. Il n'y a donc rien à copier d'une machine à
+l'autre, et rien d'autre à faire que :
+
+```bash
+git clone <dépôt> && cd realisation
+cp .env.example .env     # et changez les mots de passe
+./scripts/campagne.sh
 ```
 
 L'ordre de démarrage n'est pas cosmétique. Un `docker compose up -d` global
@@ -132,10 +163,10 @@ par une connexion qui expire.
 
 | # | Script | Source | Couvert par le jeu livré ? |
 | --- | --- | --- | --- |
-| 1 | `01-bruteforce-ssh.sh` | `/var/log/auth.log` | Oui, règle 5712 |
-| 2 | `02-escalade-sudo.sh` | `/var/log/auth.log` | Oui, règles 5402 / 5403 |
+| 1 | `01-bruteforce-ssh.sh` | `/var/log/auth.log` | Oui, règle 5763 |
+| 2 | `02-escalade-sudo.sh` | `/var/log/auth.log` | Oui, règles 5405 puis 5403 / 5402 |
 | 3 | `03-integrite-binaire.sh` | syscheck temps réel | Oui, règle 550 |
-| 4 | `04-scan-ports.sh` | `/var/log/auth.log` via sshd | Oui, règle 5701 |
+| 4 | `04-scan-ports.sh` | `/var/log/auth.log` via sshd | **Non. Règles 100180 et 100181, écrites par nous** |
 | 5 | `05-enumeration.sh` | `access.json` | **Non. Règles 100100 à 100120, écrites par nous** |
 | — | `06-faux-positif.sh` | mixte | Doit rester silencieux |
 | — | `07-contournement-lent.sh` | `access.json` | Échappe volontairement à notre règle |
@@ -158,11 +189,17 @@ Dans un conteneur, un balayage de ports n'est **pas** détecté par les journaux
 du pare-feu. `iptables -j LOG` écrit dans le journal noyau de l'hôte, pas dans
 celui du conteneur, et un conteneur n'a pas son propre `kmsg`.
 
-La source réelle ici est `sshd`, qui journalise chaque connexion ouverte puis
-abandonnée par le scan (« Did not receive identification string », règle 5701).
-C'est une signature légitime, et c'est une limite à énoncer dans le rapport
-plutôt qu'à masquer. Sur du matériel réel avec un pare-feu hôte, la source
-serait le journal du pare-feu et le résultat serait le même.
+La source réelle ici est `sshd`, qui journalise chaque sonde du scan :
+« Connection closed by <ip> port <n> ». Le jeu livré classe cette ligne en
+règle 5722, **niveau 0** : sans nous, le balayage ne produit aucune alerte.
+(La règle 5706 vise « Did not receive identification string », que OpenSSH 9.2
+n'écrit plus.)
+
+Nos règles comblent le trou : 100180 isole la sonde (ni `[preauth]`, ni
+« Disconnected from user »), 100181 alerte au niveau 10 au-delà de 10 sondes
+en 60 s depuis la même source (MITRE T1046). Un balayage en produit 17 en
+16 s. Sur du matériel réel avec un pare-feu hôte, le journal du pare-feu
+serait une seconde source.
 
 ---
 
@@ -194,16 +231,31 @@ refait pas.
 
 ---
 
+## Repartir de zéro
+
+```bash
+./scripts/remise-a-zero.sh
+./scripts/campagne.sh preuves
+```
+
+Vide les alertes indexées, les journaux du gestionnaire, le registre filebeat
+et le journal du récepteur, puis attend que les trois agents se reconnectent.
+Garde les images, les certificats, l'enrôlement et les comptes : rien à
+retélécharger. Les anciennes mesures et les transcrits partent dans
+`archives/<date>/`, ils ne sont pas effacés.
+
+---
+
 ## Mesures
 
 ```bash
 # 1. exporter les alertes de l'indexeur
 docker compose exec wazuh-indexer curl -sk -u admin:"$INDEXER_PASSWORD" \
-  "https://localhost:9200/wazuh-alerts-*/_search?size=500&sort=timestamp:desc" \
+  "https://localhost:9200/wazuh-alerts-*/_search?size=10000&sort=timestamp:desc" \
   > mesures/alertes.json
 
-# 2. exporter le journal du récepteur
-docker compose logs recepteur --no-log-prefix > mesures/notifications.log
+# 2. exporter le journal du récepteur (le fichier JSON, pas `docker logs`)
+docker compose exec -T recepteur cat /var/log/recepteur/notifications.log   > mesures/notifications.log
 
 # 3. dépouiller
 python3 mesures/depouiller.py
@@ -221,10 +273,14 @@ système dont la charge varie.
 realisation/
   docker-compose.yml          trois réseaux, dix services
   .env.example                mots de passe, jamais commités
+  lancer-campagne.bat         Windows : la campagne complète en double-clic
   scripts/
-    preparer.sh               vérifications système, certificats
+    preparer.sh               vérifications système, puis appelle les deux suivants
+    certificats.sh            certificats via openssl, hors ligne
+    utilisateurs.sh           internal_users.yml généré depuis .env
     demarrer.sh               démarrage dans l'ordre
     verifier.sh               point de contrôle du jour 1
+    campagne.sh               enchaîne les 19 preuves, écrit captures/texte/
   config/wazuh/
     manager/rules/local_rules.xml       nos règles, tout le travail du sujet
     manager/decoders/local_decoder.xml  notre décodeur, mode dégradé
@@ -248,12 +304,16 @@ realisation/
 
 | Symptôme | Cause | Parade |
 | --- | --- | --- |
+| `The tool to create the certificates does not exist in any bucket` | L'image `wazuh-certs-generator` ne contient pas l'outil, elle le télécharge au lancement depuis un bucket Wazuh qui ne répond pas toujours | Le projet ne l'utilise plus : `scripts/certificats.sh` fait tout hors ligne avec openssl |
+| Tous les conteneurs tournent, aucune alerte n'est indexée, 401 dans les journaux de filebeat | `INDEXER_PASSWORD` personnalisé dans `.env`, alors que l'indexeur ne connaît que le hash du mot de passe par défaut | `scripts/utilisateurs.sh` génère `internal_users.yml` avec le bon hash. Lancé automatiquement par `preparer.sh` |
+| `Python was not found; run without arguments to install from the Microsoft Store` | Sous Git Bash, `python3` est un simple alias d'exécution Windows qui n'exécute rien | Déjà contourné : les scripts testent l'interpréteur avant de s'en servir, et `utilisateurs.sh` passe d'abord par l'outil embarqué dans l'image de l'indexeur |
 | L'indexeur s'arrête après quelques secondes | `vm.max_map_count` trop bas | Le régler, puis relancer |
 | Le gestionnaire échoue au démarrage | Indexeur pas encore prêt | `./scripts/demarrer.sh`, pas `up -d` global |
 | Un agent n'apparaît pas | Nom d'hôte en doublon, ou mot de passe d'enrôlement absent | `docker compose logs hote-b` |
 | Le contrôle d'intégrité ne déclenche pas | Mode périodique au lieu de temps réel | `realtime="yes"` dans `ossec.conf.tpl` |
 | La règle 100120 ne déclenche jamais | Seuil au-dessus de ce que le script produit | Compter d'abord, puis choisir le seuil |
 | Grafana ne voit aucune donnée | Motif d'index ou plage de temps | Vérifier d'abord dans la console native |
+| Console : API « Offline », ou indexeur en 401 après un changement de `API_PASSWORD` ou `DASHBOARD_PASSWORD` | L'API reprend `API_PASSWORD` à chaque démarrage, mais l'indexeur ne lit `internal_users.yml` qu'à son tout premier démarrage | Supprimer `config/wazuh/indexer/internal_users.yml`, relancer `scripts/utilisateurs.sh`, l'appliquer avec `securityadmin.sh -t internalusers` dans l'indexeur, puis recréer gestionnaire et console |
 
 ---
 

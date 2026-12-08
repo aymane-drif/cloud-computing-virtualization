@@ -1,0 +1,23 @@
+# Preuve 13 : la regle de base 100110 se declenche sur un refus
+# docker compose / 2026-12-08T09:45:21Z
+
+**Phase 2: Completed decoding.
+	name: 'json'
+	action: 'consult'
+	app: 'dossiers'
+	dossier_id: 'DOS-004912'
+	latency_ms: '3'
+	src_ip: '172.30.0.50'
+	status: '403'
+	ts: '2026-12-03T14:22:01Z'
+	user: 'm.bennani'
+
+**Phase 3: Completed filtering (rules).
+	id: '100110'
+	level: '3'
+	description: 'Dossiers : acces refuse pour m.bennani sur DOS-004912.'
+	groups: '['app_metier', 'dossiers', 'access_denied']'
+	firedtimes: '1'
+	mail: 'False'
+**Alert to be generated.
+

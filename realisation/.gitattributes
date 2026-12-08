@@ -1,0 +1,9 @@
+# Les scripts de ce projet sont executes par bash, dont la plupart A L'INTERIEUR
+# de conteneurs Linux (attaques/ est monte dans le conteneur attaquant). Un \r
+# en fin de shebang y donne "/bin/bash^M: bad interpreter" et le scenario meurt
+# avant sa premiere ligne. On force donc LF partout, quel que soit le reglage
+# core.autocrlf du poste qui clone.
+* text=auto eol=lf
+
+# Seule exception : les .bat sont lus par cmd.exe, qui veut du CRLF.
+*.bat text eol=crlf

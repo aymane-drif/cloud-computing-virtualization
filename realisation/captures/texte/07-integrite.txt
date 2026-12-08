@@ -1,0 +1,27 @@
+# Preuve 7 : alteration d'un binaire, regle 550 attendue
+# docker compose / 2026-12-08T09:41:55Z
+
+
+>>> CAPTURE 7a : somme de controle AVANT alteration <<<
+>>> Prenez la capture d'ecran MAINTENANT. Apres, elle n'existe plus. <<<
+
+Warning: Permanently added 'hote-a' (ED25519) to the list of known hosts.
+3aeab3cd401d7bf2787ea6c821b9b234ca6631886e258db3b6009269959b999e  /usr/local/bin/sauvegarde.sh
+-rwxr-xr-x 1 root root 110 Dec  8 03:26 /usr/local/bin/sauvegarde.sh
+
+2026-12-08T09:41:57.048Z debut 03-integrite-binaire sur hote-a
+
+==============================================================
+  03-integrite-binaire sur hote-a
+  debut : 2026-12-08T09:41:57.048Z
+==============================================================
+
+  somme APRES alteration :
+Warning: Permanently added 'hote-a' (ED25519) to the list of known hosts.
+fbfb6c714a2b779e7736650cfe1f6352d4b6eef371288c95fd5b76b592a95678  /usr/local/bin/sauvegarde.sh
+2026-12-08T09:42:00.313Z fin 03-integrite-binaire
+
+--- 03-integrite-binaire termine a 2026-12-08T09:42:00.313Z ---
+
+Attendu : regle 550 'Integrity checksum changed', niveau 7, en quelques secondes
+{"timestamp":"2026-12-08T09:41:57.800+0000","rule":{"level":7,"description":"Integrity checksum changed.","id":"550","mitre":{"id":["T1565.001"],"tactic":["Impact"],"technique":["Stored Data Manipulation"]},"firedtimes":1,"mail":false,"groups":["ossec","syscheck","syscheck_entry_modified","syscheck_file"],"pci_dss":["11.5"],"gpg13":["4.11"],"gdpr":["II_5.1.f"],"hipaa":["164.312.c.1","164.312.c.2"],"nist_800_53":["SI.7"],"tsc":["PI1.4","PI1.5","CC6.1","CC6.8","CC7.2","CC7.3"]},"agent":{"id":"001","name":"hote-a","ip":"172.19.0.4"},"manager":{"name":"wazuh-manager"},"id":"1796722917.1130507","full_log":"File '/usr/local/bin/sauvegarde.sh' modified\nMode: realtime\nChanged attributes: size,mtime,md5,sha1,sha256\nSize changed from '110' to '147'\nOld modification time was: '1796700385', now it is '1796722917'\nOld md5sum was: 'dd41e15f12c0ed0cb0f5b4c183a4915b'\nNew md5sum is : '6c7e4c78b7b8b6c9709b00e3d51f23be'\nOld sha1sum was: '0bd37b7a04b4bcefcc4b5f094694c792960ef094'\nNew sha1sum is : '81978e7a15606c14e7b4e34148d7db346707af45'\nOld sha256sum was: '3aeab3cd401d7bf2787ea6c821b9b234ca6631886e258db3b6009269959b999e'\nNew sha256sum is : 'fbfb6c714a2b779e7736650cfe1f6352d4b6eef371288c95fd5b76b592a95678'\n","syscheck":{"path":"/usr/local/bin/sauvegarde.sh","mode":"realtime","size_before":"110","size_after":"147","perm_after":"rwxr-xr-x","uid_after":"0","gid_after":"0","md5_before":"dd41e15f12c0ed0cb0f5b4c183a4915b","md5_after":"6c7e4c78b7b8b6c9709b00e3d51f23be","sha1_before":"0bd37b7a04b4bcefcc4b5f094694c792960ef094","sha1_after":"81978e7a15606c14e7b4e34148d7db346707af45","sha256_before":"3aeab3cd401d7bf2787ea6c821b9b234ca6631886e258db3b6009269959b999e","sha256_after":"fbfb6c714a2b779e7736650cfe1f6352d4b6eef371288c95fd5b76b592a95678","uname_after":"root","gname_after":"root","mtime_before":"2026-12-08T03:26:25","mtime_after":"2026-12-08T09:41:57","inode_after":177569,"changed_attributes":["size","mtime","md5","sha1","sha256"],"event":"modified"},"decoder":{"name":"syscheck_integrity_changed"},"location":"syscheck"}

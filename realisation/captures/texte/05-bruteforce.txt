@@ -1,0 +1,37 @@
+# Preuve 5 : force brute SSH sur un compte existant, regle 5763 attendue (5712 = compte inexistant)
+# docker compose / 2026-12-08T12:20:34Z
+
+2026-12-08T12:20:35.430Z debut 01-bruteforce-ssh vers hote-a
+
+==============================================================
+  01-bruteforce-ssh vers hote-a
+  debut : 2026-12-08T12:20:35.430Z
+==============================================================
+
+  tentative 1/20
+  tentative 2/20
+  tentative 3/20
+  tentative 4/20
+  tentative 5/20
+  tentative 6/20
+  tentative 7/20
+  tentative 8/20
+  tentative 9/20
+  tentative 10/20
+  tentative 11/20
+  tentative 12/20
+  tentative 13/20
+  tentative 14/20
+  tentative 15/20
+  tentative 16/20
+  tentative 17/20
+  tentative 18/20
+  tentative 19/20
+  tentative 20/20
+2026-12-08T12:21:58.325Z fin 01-bruteforce-ssh
+
+--- 01-bruteforce-ssh termine a 2026-12-08T12:21:58.325Z ---
+
+Attendu : regle 5763, niveau 10, 'sshd: brute force trying to get access to the system. Authentication failed.'
+11
+{"timestamp":"2026-12-08T12:21:06.343+0000","rule":{"level":10,"description":"sshd: brute force trying to get access to the system. Authentication failed.","id":"5763","mitre":{"id":["T1110"],"tactic":["Credential Access"],"technique":["Brute Force"]},"frequency":8,"firedtimes":1,"mail":false,"groups":["syslog","sshd","authentication_failures"],"gdpr":["IV_35.7.d","IV_32.2"],"hipaa":["164.312.b"],"nist_800_53":["SI.4","AU.14","AC.7"],"pci_dss":["11.4","10.2.4","10.2.5"],"tsc":["CC6.1","CC6.8","CC7.2","CC7.3"]},"agent":{"id":"001","name":"hote-a","ip":"172.19.0.4"},"manager":{"name":"wazuh-manager"},"id":"1796732466.1381541","previous_output":"2026-12-08T12:21:01.237863+00:00 hote-a sshd[1019]: Failed password for operateur from 172.19.0.3 port 44290 ssh2\n2026-12-08T12:20:57.711226+00:00 hote-a sshd[1017]: Failed password for operateur from 172.19.0.3 port 47776 ssh2\n2026-12-08T12:20:53.049386+00:00 hote-a sshd[1015]: Failed password for operateur from 172.19.0.3 port 47764 ssh2\n2026-12-08T12:20:48.739177+00:00 hote-a sshd[1013]: Failed password for operateur from 172.19.0.3 port 44312 ssh2\n2026-12-08T12:20:45.184079+00:00 hote-a sshd[1011]: Failed password for operateur from 172.19.0.3 port 44296 ssh2\n2026-12-08T12:20:41.399093+00:00 hote-a sshd[1009]: Failed password for operateur from 172.19.0.3 port 44282 ssh2\n2026-12-08T12:20:37.524147+00:00 hote-a sshd[1007]: Failed password for operateur from 172.19.0.3 port 32910 ssh2","full_log":"2026-12-08T12:21:05.473245+00:00 hote-a sshd[1021]: Failed password for operateur from 172.19.0.3 port 44292 ssh2","predecoder":{"program_name":"sshd","timestamp":"2026-12-08T12:21:05.473245+00:00"},"decoder":{"parent":"sshd","name":"sshd"},"data":{"srcip":"172.19.0.3","srcport":"44292","dstuser":"operateur"},"location":"/var/log/auth.log"}

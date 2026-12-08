@@ -1,0 +1,19 @@
+# Preuve 6 : elevation de privileges, 5405 sur le refus puis 5403 sur le succes
+# docker compose / 2026-12-08T10:00:53Z
+
+2026-12-08T10:00:54.143Z debut 02-escalade-sudo sur hote-b
+
+==============================================================
+  02-escalade-sudo sur hote-b
+  debut : 2026-12-08T10:00:54.143Z
+==============================================================
+
+  phase 1 : stagiaire tente sudo, trois refus attendus
+  phase 2 : operateur utilise sudo legitimement
+2026-12-08T10:01:10.730Z fin 02-escalade-sudo
+
+--- 02-escalade-sudo termine a 2026-12-08T10:01:10.730Z ---
+
+Attendu : regle 5405 (user NOT in sudoers) puis 5403 ou 5402 (sudo reussi)
+{"timestamp":"2026-12-08T10:01:08.900+0000","rule":{"level":5,"description":"Unauthorized user attempted to use sudo.","id":"5405","mitre":{"id":["T1548.003"],"tactic":["Privilege Escalation","Defense Evasion"],"technique":["Sudo and Sudo Caching"]},"firedtimes":3,"mail":false,"groups":["syslog","sudo"],"pci_dss":["10.2.2","10.2.5"],"gpg13":["7.8"],"gdpr":["IV_35.7.d","IV_32.2"],"hipaa":["164.312.b"],"nist_800_53":["AU.14","AC.6","AC.7"],"tsc":["CC6.8","CC7.2","CC7.3"]},"agent":{"id":"003","name":"hote-b","ip":"172.19.0.5"},"manager":{"name":"wazuh-manager"},"id":"1796724068.1281100","full_log":"2026-12-08T10:01:07.720990+00:00 hote-b sudo: stagiaire : user NOT in sudoers ; PWD=/home/stagiaire ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow","predecoder":{"program_name":"sudo","timestamp":"2026-12-08T10:01:07.720990+00:00"},"decoder":{"parent":"sudo","name":"sudo","ftscomment":"First time user executed the sudo command"},"data":{"srcuser":"stagiaire","dstuser":"root","pwd":"/home/stagiaire","command":"/usr/bin/cat /etc/shadow"},"location":"/var/log/auth.log"}
+{"timestamp":"2026-12-08T10:01:10.880+0000","rule":{"level":3,"description":"Successful sudo to ROOT executed.","id":"5402","mitre":{"id":["T1548.003"],"tactic":["Privilege Escalation","Defense Evasion"],"technique":["Sudo and Sudo Caching"]},"firedtimes":1,"mail":false,"groups":["syslog","sudo"],"pci_dss":["10.2.5","10.2.2"],"gpg13":["7.6","7.8","7.13"],"gdpr":["IV_32.2"],"hipaa":["164.312.b"],"nist_800_53":["AU.14","AC.7","AC.6"],"tsc":["CC6.8","CC7.2","CC7.3"]},"agent":{"id":"003","name":"hote-b","ip":"172.19.0.5"},"manager":{"name":"wazuh-manager"},"id":"1796724070.1282581","full_log":"2026-12-08T10:01:10.714539+00:00 hote-b sudo: operateur : PWD=/home/operateur ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow","predecoder":{"program_name":"sudo","timestamp":"2026-12-08T10:01:10.714539+00:00"},"decoder":{"parent":"sudo","name":"sudo","ftscomment":"First time user executed the sudo command"},"data":{"srcuser":"operateur","dstuser":"root","pwd":"/home/operateur","command":"/usr/bin/cat /etc/shadow"},"location":"/var/log/auth.log"}

@@ -6,8 +6,8 @@
 # iptables -j LOG ecrit dans le journal noyau de l'hote, pas dans celui du
 # conteneur, et un conteneur n'a pas son propre kmsg. La source reelle ici est
 # sshd, qui journalise chaque connexion ouverte puis abandonnee par le scan
-# ("Did not receive identification string"). C'est une signature legitime et
-# c'est celle que le jeu livre exploite (regle 5701).
+# ("Connection closed by <ip> port <n>"). Le jeu livre la classe en 5722,
+# niveau 0, donc aucune alerte : la detection vient de nos regles 100180/100181.
 set -u
 source "$(dirname "$0")/00-lib.sh"
 
@@ -26,4 +26,4 @@ for i in $(seq 1 15); do
 done
 
 marquer_fin "04-scan-ports"
-echo "Attendu : regle 5701 'Did not receive identification string', puis correlation"
+echo "Attendu : regle 100181, niveau 10, 'sshd : balayage de ports probable' (10 sondes en 60 s)"

@@ -1,0 +1,28 @@
+# Preuve 8 : balayage de ports, notre regle 100181 (le jeu livre ne voit rien)
+# docker compose / 2026-12-08T10:36:51Z
+
+2026-12-08T10:36:51.666Z debut 04-scan-ports vers hote-b
+
+==============================================================
+  04-scan-ports vers hote-b
+  debut : 2026-12-08T10:36:51.666Z
+==============================================================
+
+  balayage TCP connect sur 1-1024
+Starting Nmap 7.93 ( https://nmap.org ) at 2026-12-08 10:36 UTC
+Nmap scan report for hote-b (172.19.0.5)
+Host is up (0.00024s latency).
+rDNS record for 172.19.0.5: soc-sujet13-hote-b-1.soc-sujet13_net-parc
+Not shown: 1023 closed tcp ports (conn-refused)
+PORT   STATE SERVICE
+22/tcp open  ssh
+MAC Address: 2A:0E:5E:8F:02:9C (Unknown)
+
+Nmap done: 1 IP address (1 host up) scanned in 0.27 seconds
+  puis quinze ouvertures sans handshake sur le port 22
+2026-12-08T10:37:07.128Z fin 04-scan-ports
+
+--- 04-scan-ports termine a 2026-12-08T10:37:07.128Z ---
+
+Attendu : regle 100181, niveau 10, 'sshd : balayage de ports probable' (10 sondes en 60 s)
+{"timestamp":"2026-12-08T10:37:01.052+0000","rule":{"level":10,"description":"sshd : balayage de ports probable depuis 172.19.0.3.","id":"100181","mitre":{"id":["T1046"],"tactic":["Discovery"],"technique":["Network Service Discovery"]},"frequency":10,"firedtimes":1,"mail":false,"groups":["sshd","recon","attack","recon"]},"agent":{"id":"003","name":"hote-b","ip":"172.19.0.5"},"manager":{"name":"wazuh-manager"},"id":"1796726221.1337492","previous_output":"2026-12-08T10:36:59.063412+00:00 hote-b sshd[536]: Connection closed by 172.19.0.3 port 33308\n2026-12-08T10:36:58.060913+00:00 hote-b sshd[535]: Connection closed by 172.19.0.3 port 33304\n2026-12-08T10:36:57.053489+00:00 hote-b sshd[534]: Connection closed by 172.19.0.3 port 33300\n2026-12-08T10:36:56.048405+00:00 hote-b sshd[533]: Connection closed by 172.19.0.3 port 33298\n2026-12-08T10:36:55.047675+00:00 hote-b sshd[532]: Connection closed by 172.19.0.3 port 33290\n2026-12-08T10:36:54.042315+00:00 hote-b sshd[531]: Connection closed by 172.19.0.3 port 33274\n2026-12-08T10:36:51.699572+00:00 hote-b sshd[527]: Connection closed by 172.19.0.3 port 51726\n2026-12-08T10:36:53.041238+00:00 hote-b sshd[530]: Connection closed by 172.19.0.3 port 33258\n2026-12-08T10:36:52.025960+00:00 hote-b sshd[529]: Connection closed by 172.19.0.3 port 33252","full_log":"2026-12-08T10:37:00.057116+00:00 hote-b sshd[537]: Connection closed by 172.19.0.3 port 33312","predecoder":{"program_name":"sshd","timestamp":"2026-12-08T10:37:00.057116+00:00"},"decoder":{"parent":"sshd","name":"sshd"},"data":{"srcip":"172.19.0.3","srcport":"33312"},"location":"/var/log/auth.log"}

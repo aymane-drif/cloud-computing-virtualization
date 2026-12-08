@@ -1,0 +1,63 @@
+# Preuve 17 : le journal source efface, l'alerte survit
+# docker compose / 2026-12-08T10:04:56Z
+
+2026-12-08T10:04:57.930Z debut 08-effacement-journal sur hote-a
+
+==============================================================
+  08-effacement-journal sur hote-a
+  debut : 2026-12-08T10:04:57.930Z
+==============================================================
+
+  1. force brute, pour produire des lignes dans auth.log
+2026-12-08T10:04:58.056Z debut 01-bruteforce-ssh vers hote-a
+
+==============================================================
+  01-bruteforce-ssh vers hote-a
+  debut : 2026-12-08T10:04:58.056Z
+==============================================================
+
+  tentative 1/20
+  tentative 2/20
+  tentative 3/20
+  tentative 4/20
+  tentative 5/20
+  tentative 6/20
+  tentative 7/20
+  tentative 8/20
+  tentative 9/20
+  tentative 10/20
+  tentative 11/20
+  tentative 12/20
+  tentative 13/20
+  tentative 14/20
+  tentative 15/20
+  tentative 16/20
+  tentative 17/20
+  tentative 18/20
+  tentative 19/20
+  tentative 20/20
+2026-12-08T10:06:23.024Z fin 01-bruteforce-ssh
+
+--- 01-bruteforce-ssh termine a 2026-12-08T10:06:23.024Z ---
+
+Attendu : regle 5763, niveau 10, 'sshd: brute force trying to get access to the system. Authentication failed.'
+
+  2. l'alerte doit etre visible dans la console. Verifiez-la.
+  3. lignes dans auth.log AVANT effacement :
+Warning: Permanently added 'hote-a' (ED25519) to the list of known hosts.
+163 /var/log/auth.log
+  4. effacement par l'attaquant
+Warning: Permanently added 'hote-a' (ED25519) to the list of known hosts.
+[sudo] password for operateur:   5. lignes APRES effacement :
+Warning: Permanently added 'hote-a' (ED25519) to the list of known hosts.
+8 /var/log/auth.log
+2026-12-08T10:06:25.967Z fin 08-effacement-journal
+
+--- 08-effacement-journal termine a 2026-12-08T10:06:25.967Z ---
+
+
+Le journal source est vide. L'alerte est toujours dans l'indexeur.
+Captures 17a (journal vide) et 17b (alerte presente).
+--- l'alerte est-elle toujours la, journal source vide ? ---
+11 /var/log/auth.log
+10

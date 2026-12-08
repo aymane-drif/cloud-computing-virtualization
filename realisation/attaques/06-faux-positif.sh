@@ -34,4 +34,4 @@ done
 
 marquer_fin "06-faux-positif"
 echo "Attendu : AUCUNE alerte de niveau >= 10."
-echo "Si une alerte apparait, le seuil de 100120 ou de 5712 est trop bas."
+echo "Si une alerte apparait, le seuil de 100120 ou de 5763 est trop bas."

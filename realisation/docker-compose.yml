@@ -52,6 +52,11 @@ services:
       - ./config/wazuh_indexer_ssl_certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem:ro
       - ./config/wazuh_indexer_ssl_certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin-key.pem:ro
       - ./config/wazuh/indexer/opensearch.yml:/usr/share/wazuh-indexer/opensearch.yml:ro
+      # Hashs bcrypt generes depuis .env par scripts/utilisateurs.sh. Sans ce
+      # montage, l'indexeur garde le hash du mot de passe par DEFAUT et rejette
+      # le gestionnaire et le dashboard en 401 : tous les conteneurs tournent,
+      # et pas une seule alerte n'est indexee. Echec silencieux.
+      - ./config/wazuh/indexer/internal_users.yml:/usr/share/wazuh-indexer/opensearch-security/internal_users.yml:ro
     networks: [net-soc]      # jamais sur net-parc, jamais sur net-admin
     restart: unless-stopped
 
@@ -67,23 +72,33 @@ services:
       - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
       - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
       - SSL_KEY=/etc/ssl/filebeat.key
+      # Meme couple que le dashboard. L'init le pose sur wazuh-wui a chaque
+      # demarrage : sans lui, l'API garde le mot de passe de la documentation.
+      - API_USERNAME=wazuh-wui
+      - API_PASSWORD=${API_PASSWORD}
     ulimits:
       nofile: { soft: 65536, hard: 65536 }
     volumes:
       - manager-etc:/var/ossec/etc
       - manager-logs:/var/ossec/logs
       - manager-queue:/var/ossec/queue
+      # registre de filebeat : sans volume, chaque recreation du conteneur
+      # renvoie tout alerts.json a l'indexeur et double les alertes
+      - filebeat-var:/var/lib/filebeat
       - ./config/wazuh_indexer_ssl_certs/root-ca-manager.pem:/etc/ssl/root-ca.pem:ro
       - ./config/wazuh_indexer_ssl_certs/wazuh-manager.pem:/etc/ssl/filebeat.pem:ro
       - ./config/wazuh_indexer_ssl_certs/wazuh-manager-key.pem:/etc/ssl/filebeat.key:ro
-      # Nos regles et notre decodeur : c'est tout le travail du sujet 13
-      - ./config/wazuh/manager/rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml
-      - ./config/wazuh/manager/decoders/local_decoder.xml:/var/ossec/etc/decoders/local_decoder.xml
-      - ./config/wazuh/manager/authd.pass:/var/ossec/etc/authd.pass
-    ports:
-      - "1514:1514"
-      - "1515:1515"
-      - "55000:55000"
+      # Nos regles et notre decodeur : c'est tout le travail du sujet 13.
+      # Montes sous /wazuh-config-mount, que l'init copie dans /var/ossec apres
+      # avoir peuple manager-etc. Montes directement dans /var/ossec/etc, ils
+      # rendent le volume non vide et l'init saute la copie : plus d'ossec.conf.
+      - ./config/wazuh/manager/rules/local_rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml:ro
+      - ./config/wazuh/manager/decoders/local_decoder.xml:/wazuh-config-mount/etc/decoders/local_decoder.xml:ro
+      - ./config/wazuh/manager/authd.pass:/wazuh-config-mount/etc/authd.pass:ro
+      # ossec.conf par defaut de l'image 4.9.2, sauf <use_password>yes</use_password>
+      - ./config/wazuh/manager/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
+    # Aucun port publie : les agents le joignent par net-parc, le dashboard
+    # par net-soc. Publier 1514, 1515 ou 55000 n'ouvrait que la machine hote.
     networks: [net-parc, net-soc]   # le seul pont entre les deux
     restart: unless-stopped
 
@@ -96,13 +111,14 @@ services:
       - INDEXER_PASSWORD=${INDEXER_PASSWORD}
       - WAZUH_API_URL=https://wazuh-manager
       - DASHBOARD_USERNAME=kibanaserver
-      - DASHBOARD_PASSWORD=kibanaserver
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
       - API_USERNAME=wazuh-wui
-      - API_PASSWORD=MyS3cr37P450r.*-
+      - API_PASSWORD=${API_PASSWORD}
     volumes:
       - ./config/wazuh_indexer_ssl_certs/wazuh-dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:ro
       - ./config/wazuh_indexer_ssl_certs/wazuh-dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:ro
       - ./config/wazuh_indexer_ssl_certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
+      - ./config/wazuh/dashboard/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
     ports:
       - "8443:5601"
     networks: [net-soc, net-admin]
@@ -189,4 +205,5 @@ volumes:
   manager-etc:
   manager-logs:
   manager-queue:
+  filebeat-var:
   grafana-data:

@@ -1,0 +1,13 @@
+# Preuve 24 : ordre de grandeur : combien d'evenements par seconde la chaine absorbe
+# docker compose / 2026-12-08T13:11:06Z
+
+palier_eps  envoyes  recus  ratio
+       100     1000   1012   101%
+       500     5000   5018   100%
+      1000    10000   8579    85%
+      2000    20000   8606    43%
+Le recu inclut le bruit de fond des trois agents (quelques evenements).
+
+ou se perdent les evenements :
+  gestionnaire, events_dropped='0'
+  tampon de l agent sature (regles 202 a 204) : 5

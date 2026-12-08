@@ -1,0 +1,12 @@
+# Preuve 23 : le trafic agent vers gestionnaire est illisible sur le reseau
+# docker compose / 2026-12-08T13:09:14Z
+
+paquets TCP 1514 avec charge utile : 70 (14312 octets)
+  'sshd' en clair : 0
+  'Failed password' en clair : 0
+  'operateur' en clair : 0
+  'auth.log' en clair : 0
+
+temoin, les memes mots en clair dans auth.log de hote-a :
+  Failed password : 43
+Attendu : des paquets captures, zero marqueur en clair.

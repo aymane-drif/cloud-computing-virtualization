@@ -6,6 +6,10 @@
 # plafond rootless, et le generateur de certificats sorti du cycle 'up' parce
 # que podman-compose ne gere pas service_completed_successfully.
 
+# Git Bash reecrit tout argument commencant par / en chemin Windows :
+# "exec wazuh-manager /var/ossec/bin/..." devient "C:/Program Files/Git/var/...".
+export MSYS_NO_PATHCONV=1
+
 detecter_moteur() {
   if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
     CE="docker compose"

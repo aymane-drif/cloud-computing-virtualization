@@ -12,6 +12,10 @@ groups:
         title: Alerte de securite niveau 10 ou plus
         condition: seuil
         for: 0s
+        # Aucune alerte Wazuh n'est un etat normal, pas une panne. Une requete
+        # en erreur, elle, doit se voir : elle notifie sous DatasourceError.
+        noDataState: OK
+        execErrState: Error
         annotations:
           summary: "Au moins une alerte de niveau >= 10 dans la derniere minute"
         labels:
@@ -21,17 +25,29 @@ groups:
             relativeTimeRange: { from: 60, to: 0 }
             datasourceUid: wazuh-indexer-ds
             model:
-              format: table
               query: "rule.level:>=10"
               timeField: timestamp
-              bucketAggs: []
+              # Sans histogramme, le greffon OpenSearch rejette la requete
+              # (invalid query) et la regle restait en erreur, donc "firing".
+              bucketAggs:
+                - id: "2"
+                  type: date_histogram
+                  field: timestamp
+                  settings: { interval: 10s }
               metrics:
                 - id: "1"
                   type: count
+          - refId: total
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: requete
+              reducer: sum
+              settings: { mode: dropNN }
           - refId: seuil
             datasourceUid: __expr__
             model:
               type: threshold
-              expression: requete
+              expression: total
               conditions:
                 - evaluator: { type: gt, params: [0] }

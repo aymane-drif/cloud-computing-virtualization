@@ -1,0 +1,11 @@
+# Preuve 22 : les identifiants de la documentation officielle sont refuses
+# docker compose / 2026-12-08T13:09:09Z
+
+indexeur  admin / admin : 401
+indexeur  admin / SecretPassword : 401
+indexeur  kibanaserver / kibanaserver : 401
+API       wazuh-wui / MyS3cr37P450r.*- : 401
+API       wazuh-wui / wazuh-wui : 401
+API       wazuh / wazuh : 401
+Grafana   admin / admin : 401
+Attendu : 401 partout.

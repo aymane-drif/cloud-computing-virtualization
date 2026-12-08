@@ -22,6 +22,6 @@
 
 <decoder name="dossiers-champs">
   <parent>dossiers</parent>
-  <regex offset="after_prematch">^(\S+) src=(\S+) action=(\w+) dossier=(\S+) status=(\d+)</regex>
+  <regex offset="after_parent">^(\S+) src=(\S+) action=(\w+) dossier=(\S+) status=(\d+)</regex>
   <order>user, srcip, action, dossier_id, status</order>
 </decoder>

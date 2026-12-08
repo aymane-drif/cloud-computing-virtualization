@@ -1,0 +1,11 @@
+# Preuve 4 : l'agent ne peut pas etre altere par l'operateur
+# docker compose / 2026-12-08T09:39:40Z
+
+-rw-r----- 1 wazuh wazuh   80 Dec  8 03:05 /var/ossec/etc/client.keys
+-rw-rw---- 1 root  wazuh 2184 Dec  8 03:08 /var/ossec/etc/ossec.conf
+---
+cat: /var/ossec/etc/client.keys: Permission denied
+code de sortie : 1
+---
+bash: line 1: /var/ossec/etc/ossec.conf: Permission denied
+code de sortie : 1

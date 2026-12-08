@@ -1,7 +1,7 @@
 #!/bin/bash
 # Scenario 2 : elevation de privileges.
 # Un compte sans droits tente sudo (refus), puis un compte avec droits reussit.
-# Couvert par le jeu livre (5402, 5403, 5404). Rien a ecrire de notre cote.
+# Couvert par le jeu livre (5405, 5403, 5402). Rien a ecrire de notre cote.
 set -u
 source "$(dirname "$0")/00-lib.sh"
 
@@ -24,4 +24,4 @@ sshpass -p "Operateur2026" ssh "${sshopts[@]}" "operateur@${CIBLE}" \
   "echo Operateur2026 | sudo -S cat /etc/shadow | head -1" >/dev/null 2>&1
 
 marquer_fin "02-escalade-sudo"
-echo "Attendu : regle 5403 (user NOT in sudoers) puis 5402 (successful sudo)"
+echo "Attendu : regle 5405 (user NOT in sudoers) puis 5403 ou 5402 (sudo reussi)"

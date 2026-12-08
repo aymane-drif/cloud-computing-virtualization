@@ -12,9 +12,10 @@ valeur unique n'a aucun sens sur un systeme dont la charge varie.
 
 Usage :
   docker compose exec wazuh-indexer curl -sk -u admin:$INDEXER_PASSWORD \
-    "https://localhost:9200/wazuh-alerts-*/_search?size=500&sort=timestamp:desc" \
+    "https://localhost:9200/wazuh-alerts-*/_search?size=10000&sort=timestamp:desc" \
     > mesures/alertes.json
-  docker compose logs recepteur --no-log-prefix > mesures/notifications.log
+  docker compose exec -T recepteur cat /var/log/recepteur/notifications.log \
+    > mesures/notifications.log
   python3 mesures/depouiller.py
 """
 
@@ -88,14 +89,42 @@ def charger_notifications():
             n = json.loads(ligne)
         except json.JSONDecodeError:
             continue
+        # Seules comptent les vraies alertes : ni "resolved", ni une regle
+        # Grafana en erreur, qui notifie elle aussi "firing".
+        if n.get("etat") != "firing" or "dataQueryError" in n.get("charge", ""):
+            continue
         t = lire_ts(n.get("recu_le"))
         if t:
             notifs.append({"t": t, "titre": n.get("titre", "")})
     return sorted(notifs, key=lambda n: n["t"])
 
 
-def premier_apres(elements, instant, fenetre_s=300):
+# Regles qui signent chaque scenario. Sans ce filtre, la premiere alerte venue
+# (connexion PAM, rootcheck...) passe pour la detection.
+ATTENDUES = {
+    "01-bruteforce": {"5763", "5712"},
+    "02-escalade": {"5405", "5404", "5403", "5402"},
+    "03-integrite": {"550"},
+    "04-scan": {"100181"},
+    "05-enumeration": {"100120"},
+    "06-faux-positif": {"100120", "5763", "5712"},
+    "07-contournement": {"100120"},
+}
+# Resultats negatifs attendus : une detection y est un echec, pas une latence.
+NEGATIFS = ("06-faux-positif", "07-contournement")
+
+
+def attendues(scenario):
+    for prefixe, regles in ATTENDUES.items():
+        if scenario.startswith(prefixe):
+            return regles
+    return None
+
+
+def premier_apres(elements, instant, fenetre_s=300, avant=None):
     for e in elements:
+        if avant and e["t"] >= avant:
+            break
         delta = (e["t"] - instant).total_seconds()
         if 0 <= delta <= fenetre_s:
             return e, delta
@@ -111,9 +140,17 @@ def main():
         print("Aucun debut d'attaque. Les scripts ecrivent-ils dans starts.log ?")
         return 1
 
+    # Les attaques tournent l'une apres l'autre : une alerte posterieure au
+    # debut suivant appartient a l'attaque suivante, pas a celle-ci.
+    debuts.sort(key=lambda d: d["debut"])
     lignes = []
-    for d in debuts:
-        alerte, lat_detect = premier_apres(alertes, d["debut"])
+    for i, d in enumerate(debuts):
+        regles = attendues(d["scenario"])
+        if regles is None:
+            continue
+        suivant = debuts[i + 1]["debut"] if i + 1 < len(debuts) else None
+        candidates = [a for a in alertes if a["regle"] in regles]
+        alerte, lat_detect = premier_apres(candidates, d["debut"], avant=suivant)
         notif, lat_notif = (None, None)
         if alerte:
             notif, lat_notif = premier_apres(notifs, alerte["t"], 120)
@@ -142,7 +179,8 @@ def main():
               f"{str(l['latence_detection_s']):>9} {str(l['latence_notification_s']):>8}")
 
     mesurees = [l["latence_detection_s"] for l in lignes
-                if isinstance(l["latence_detection_s"], float)]
+                if isinstance(l["latence_detection_s"], float)
+                and not l["scenario"].startswith(NEGATIFS)]
     if mesurees:
         print()
         print(f"Latence de detection : mediane {statistics.median(mesurees):.2f} s, "
@@ -154,6 +192,12 @@ def main():
     if non_detectes:
         print("\nNon detectes (attendu pour 06 et 07) :")
         for s in non_detectes:
+            print(f"  - {s}")
+    echecs = [l["scenario"] for l in lignes
+              if l["detecte"] == "oui" and l["scenario"].startswith(NEGATIFS)]
+    if echecs:
+        print("\nDetectes alors qu'ils devaient rester silencieux :")
+        for s in echecs:
             print(f"  - {s}")
     return 0
 

@@ -1,0 +1,17 @@
+# Preuve 11 : le journal applicatif est decode en JSON natif
+# docker compose / 2026-12-08T09:45:18Z
+
+{"ts": "2026-12-08T09:45:13.008Z", "app": "dossiers", "user": "m.bennani", "src_ip": "172.30.0.40", "action": "consult", "dossier_id": "DOS-000315", "status": 200, "latency_ms": 26}
+{"ts": "2026-12-08T09:45:17.014Z", "app": "dossiers", "user": "m.bennani", "src_ip": "172.30.0.35", "action": "consult", "dossier_id": "DOS-000322", "status": 200, "latency_ms": 21}
+--- l'alerte correspondante, champs extraits ---
+{"timestamp":"2026-12-08T09:44:53.922+0000","rule":{"level":3,"description":"Dossiers : acces refuse pour m.bennani sur DOS-000939.","id":"100110","firedtimes":39,"mail":false,"groups":["app_metier","dossiers","access_denied"]},"agent":{"id":"002","name":"hote-c","ip":"172.19.0.6"},"manager":{"name":"wazuh-manager"},"id":"1796723093.1159268","full_log":"{\"ts\":\"2026-12-08T09:44:52.111Z\",\"app\":\"dossiers\",\"user\":\"m.bennani\",\"src_ip\":\"172.19.0.3\",\"action\":\"consult\",\"dossier_id\":\"DOS-000939\",\"status\":403,\"latency_ms\":10}","decoder":{"name":"json"},"data":{"action":"consult","status":"403","ts":"2026-12-08T09:44:52.111Z","app":"dossiers","user":"m.bennani","src_ip":"172.19.0.3","dossier_id":"DOS-000939","latency_ms":"10"},"location":"/var/log/app-metier/access.json"}
+--- la declaration log_format json cote agent ---
+    <location>/var/log/app-metier/access.json</location>
+  </localfile>
+
+  <!-- Application metier, mode degrade : c'est ce fichier la que notre
+--
+    <location>/var/log/app-metier/access.log</location>
+  </localfile>
+
+  <!-- Controle d'integrite : scenario 3.

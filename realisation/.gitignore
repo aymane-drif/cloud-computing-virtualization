@@ -6,3 +6,15 @@ mesures/starts.log
 !mesures/.gitkeep
 __pycache__/
 *.pyc
+
+# Produits de scripts/campagne.sh
+mesures/alertes.json
+mesures/notifications.log
+captures/campagne.log
+captures/campagne-console.log
+config/wazuh/manager/rules/local_rules.xml.reel
+config/wazuh/indexer/internal_users.yml
+config/wazuh/manager/authd.pass
+
+# Anciennes campagnes, deplacees par scripts/remise-a-zero.sh
+archives/

@@ -1,0 +1,64 @@
+# Preuve 19 : une enumeration lente echappe a notre regle, et on le dit
+# docker compose / 2026-12-08T09:48:27Z
+
+  Resultat negatif assume : c'est la limite de la fenetre de 30 s.
+alertes 100120 avant l attaque :
+8
+2026-12-08T09:48:29.599Z debut 07-contournement-lent (doit echapper a la regle 100120)
+
+==============================================================
+  07-contournement-lent (doit echapper a la regle 100120)
+  debut : 2026-12-08T09:48:29.599Z
+==============================================================
+
+  40 requetes espacees de 5 s
+  soit environ 6.0 refus par fenetre de 30 s, contre un seuil de 25
+
+  DOS-000100 -> 403
+  DOS-000101 -> 403
+  DOS-000102 -> 403
+  DOS-000103 -> 403
+  DOS-000104 -> 403
+  DOS-000105 -> 403
+  DOS-000106 -> 403
+  DOS-000107 -> 403
+  DOS-000108 -> 403
+  DOS-000109 -> 403
+  DOS-000110 -> 403
+  DOS-000111 -> 403
+  DOS-000112 -> 403
+  DOS-000113 -> 403
+  DOS-000114 -> 403
+  DOS-000115 -> 403
+  DOS-000116 -> 403
+  DOS-000117 -> 403
+  DOS-000118 -> 403
+  DOS-000119 -> 403
+  DOS-000120 -> 403
+  DOS-000121 -> 403
+  DOS-000122 -> 403
+  DOS-000123 -> 403
+  DOS-000124 -> 403
+  DOS-000125 -> 403
+  DOS-000126 -> 403
+  DOS-000127 -> 403
+  DOS-000128 -> 403
+  DOS-000129 -> 403
+  DOS-000130 -> 403
+  DOS-000131 -> 403
+  DOS-000132 -> 403
+  DOS-000133 -> 403
+  DOS-000134 -> 403
+  DOS-000135 -> 403
+  DOS-000136 -> 403
+  DOS-000137 -> 403
+  DOS-000138 -> 403
+  DOS-000139 -> 403
+2026-12-08T09:51:50.950Z fin 07-contournement-lent
+
+--- 07-contournement-lent termine a 2026-12-08T09:51:50.950Z ---
+
+Attendu : AUCUNE alerte 100120.
+A documenter dans le rapport comme angle mort connu et mesure.
+alertes 100120 apres l attaque (doit egaler le compte avant) :
+8

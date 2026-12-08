@@ -122,12 +122,18 @@ Le cœur du projet. Chaque scénario est un script qui écrit son heure de débu
 | 1 | Force brute SSH, 20 tentatives en 30 s | `/var/log/auth.log` | Corrélation par fréquence, même IP source | Jeu livré |
 | 2 | Élévation de privilèges, `sudo` refusé puis accepté | `/var/log/auth.log` | Règles chaînées, `if_matched_sid` | Jeu livré |
 | 3 | Altération d'un binaire système | Contrôle d'intégrité, mode temps réel | Somme de contrôle modifiée | Jeu livré |
-| 4 | Balayage de ports depuis l'attaquant | Journaux du pare-feu local | Fréquence, ports distincts | Jeu livré |
+| 4 | Balayage de ports depuis l'attaquant | `/var/log/auth.log` via `sshd` (pas de journal pare-feu en conteneur) | Corrélation par fréquence, même IP source | **Règles 100180 et 100181, écrites par nous** |
 | 5 | Application maison, format de journal inconnu | `/var/log/app-metier/access.json` | **Décodeur et règles écrits par nous** | **Aucune** |
+
+### Le scénario 4, ou ce que la mesure a corrigé
+
+Le plan prévoyait une détection par les journaux du pare-feu. En conteneur, elle est impossible : `iptables -j LOG` écrit dans le journal noyau de l'hôte, auquel le conteneur n'a pas accès. La source restante est `sshd`, qui journalise chaque sonde du balayage : « Connection closed by <ip> port <n> ». Le jeu livré range cette ligne dans la règle 5722, de niveau 0. Il surveille bien la forme ancienne, « Did not receive identification string » (règle 5706), mais OpenSSH 9.2 ne l'écrit plus. Résultat mesuré à la première campagne, puis vérifié avec `wazuh-logtest` : **le balayage ne produit aucune alerte.**
+
+Deux règles locales comblent le trou. La 100180 isole la sonde : la ligne exacte, sans `[preauth]` (qui signe un échec de mot de passe) ni « Disconnected from user » (qui signe une session normale). La 100181 lève une alerte de niveau 10 au-delà de 10 sondes en 60 secondes depuis la même source, rattachée à MITRE T1046. Un balayage en produit 17 en 16 secondes ; une connexion légitime, aucune. Le scénario 4 rejoint donc le scénario 5 : sans nous, il passe inaperçu.
 
 ### Le scénario 5, et pourquoi il porte le projet
 
-Les quatre premiers scénarios sont détectés par des règles que Wazuh livre. C'est utile : cela montre que la chaîne fonctionne de bout en bout, et cela donne quatre latences à mesurer. Mais cela ne prouve pas que nous avons compris comment la détection fonctionne. N'importe qui peut installer Wazuh et déclencher une force brute.
+Les trois premiers scénarios sont détectés par des règles que Wazuh livre ; le quatrième devait l'être aussi, la mesure a montré le contraire (section précédente). C'est utile : cela montre que la chaîne fonctionne de bout en bout, et cela donne trois latences à mesurer. Mais cela ne prouve pas que nous avons compris comment la détection fonctionne. N'importe qui peut installer Wazuh et déclencher une force brute.
 
 Le scénario 5 introduit une application fictive, un service interne de consultation de dossiers, qui écrit un journal dans un format que l'outil ne connaît pas. L'attaque consiste en une énumération : un compte légitime parcourt des centaines d'identifiants de dossiers en quelques secondes, dont la plupart renvoient un refus. C'est le profil d'une exfiltration par balayage, et c'est précisément le genre d'attaque qu'aucun jeu de règles génériques ne peut connaître, parce qu'elle dépend de la logique métier de l'application.
 
@@ -179,11 +185,21 @@ Déjà décrit en Architecture. Il se vérifie en direct : depuis un hôte du pa
 
 Les agents communiquent avec le gestionnaire sur un canal chiffré avec une clé propre à chaque agent, établie à l'enregistrement. Sans cela, les journaux circuleraient en clair sur le réseau du parc, et un attaquant placé sur ce réseau pourrait les lire, ou pire, injecter de faux événements pour noyer les vrais.
 
-La vérification est une capture réseau : le trafic entre un hôte et le gestionnaire est illisible. C'est une capture d'écran à mettre dans le dossier.
+La vérification est une capture réseau (preuve 23) : une écoute du port 1514 dans l'espace réseau du gestionnaire, pendant une force brute sur hote-a. 70 paquets, 14 312 octets, et aucun des mots « sshd », « Failed password », « operateur » ou « auth.log » en clair, alors que le même `auth.log` en contient 43 occurrences sur l'hôte.
+
+### Authentification et identifiants
+
+Chaque accès à la chaîne est authentifié, et aucun compte ne garde le mot de passe de la documentation officielle. Les agents s'enrôlent avec un mot de passe partagé (`authd`), le gestionnaire et le tableau de bord parlent à l'indexeur en TLS avec des certificats signés par notre propre autorité, le tableau de bord parle à l'API du gestionnaire avec le compte `wazuh-wui`, et Grafana a son propre administrateur. Tous ces secrets viennent de `.env`, absent du dépôt public.
+
+La preuve 22 essaie les identifiants publiés par Wazuh, OpenSearch et Grafana (`admin/admin`, `admin/SecretPassword`, `kibanaserver/kibanaserver`, le mot de passe de `wazuh-wui` donné en exemple, `wazuh/wazuh`, Grafana `admin/admin`) : 401 partout. Cela n'allait pas de soi. L'image du tableau de bord et celle du gestionnaire reprennent ces valeurs par défaut si on ne les surcharge pas, et une première version de notre composition les laissait en place.
+
+### La surface d'écoute
+
+Deux ports seulement sont publiés sur la machine hôte : 3000 pour Grafana et 8443 pour la console. Les agents joignent le gestionnaire par `net-parc`, la console joint l'API par `net-soc` ; publier 1514, 1515 ou 55000 n'aurait servi qu'à ouvrir la machine hôte. La preuve 21 tente une connexion locale sur chacun des ports de la chaîne : 3000 et 8443 répondent, 1514, 1515, 5601, 9200 et 55000 sont fermés.
 
 ### Les droits de l'agent
 
-L'agent lit des journaux et calcule des sommes de contrôle. Dans un conteneur, il reçoit le point de montage en lecture seule, de sorte qu'une compromission de l'agent ne permette pas de modifier ce qu'il surveille. C'est le principe du moindre privilège appliqué à un composant de sécurité, ce qui est souvent oublié : un outil de surveillance est lui-même une surface d'attaque.
+L'agent lit des journaux et calcule des sommes de contrôle, et il porte la clé qui l'authentifie auprès du gestionnaire. Sa configuration et sa clé appartiennent au compte root : un compte local ordinaire, ici `operateur`, ne peut ni lire `client.keys` ni modifier `ossec.conf` (preuve 4, « Permission denied »). Un utilisateur compromis sur l'hôte ne peut donc ni usurper l'agent ni le rendre aveugle en retirant un journal de sa configuration. C'est le principe du moindre privilège appliqué à un composant de sécurité, ce qui est souvent oublié : un outil de surveillance est lui-même une surface d'attaque.
 
 ### Ce qui n'est pas fait, et pourquoi
 
@@ -197,13 +213,17 @@ Pas de gestion des secrets au-delà des variables d'environnement du fichier de 
 
 Le livrable central. Pour chacun des cinq scénarios : la source du journal, la règle déclenchée, le niveau, la latence mesurée, et une colonne qui indique si le jeu de règles livré suffit.
 
-Cette matrice contient une ligne où la réponse est non, et c'est ce qui la rend crédible. Un tableau où tout est vert ne prouve rien d'autre que l'absence de test du cas difficile.
+Cette matrice contient deux lignes où la réponse est non, les scénarios 4 et 5, et c'est ce qui la rend crédible. Un tableau où tout est vert ne prouve rien d'autre que l'absence de test du cas difficile.
 
 ### Les mesures de latence
 
 Trois horodatages par scénario : l'heure de début de l'attaque, écrite par le script lui-même ; l'heure de production de l'alerte, lue dans l'indexeur ; l'heure d'arrivée de la notification, lue dans le journal du récepteur.
 
 Les deux latences qui en découlent, détection et notification, sont mesurées sur plusieurs répétitions, et nous donnons la médiane et l'étendue plutôt qu'une valeur unique. Une latence unique n'a pas de sens sur un système dont la charge varie.
+
+Résultat sur la campagne du 8 décembre, 11 mesures : **détection, médiane 30,9 s, étendue 0,75 à 36,5 s.** La médiane est tirée vers le haut par la force brute, mesurée six fois entre 30,9 et 36,5 s. Ce n'est pas la chaîne qui est lente : la règle 5763 attend huit échecs, et le script les produit en une trentaine de secondes. Les autres scénarios donnent l'ordre de grandeur de la chaîne elle-même : intégrité 0,75 s, `sudo` 4 à 5 s, énumération 8,7 s, balayage 9,4 s.
+
+**Notification, 8,75 s après l'alerte**, mesurée une fois. La règle Grafana est évaluée toutes les 10 s et attend 5 s avant d'envoyer : l'ordre de grandeur attendu est donc de 5 à 15 s. Cette mesure arrive tard parce qu'une première version de la règle était en erreur permanente, et Grafana notifie une erreur comme une alerte : le récepteur recevait un message toutes les heures, sans rapport avec les attaques. La preuve 16 affiche désormais la valeur comptée de chaque notification et signale toute erreur de requête.
 
 ### Le test de résistance à l'effacement
 
@@ -213,7 +233,16 @@ Il valide la propriété d'expédition immédiate, et il est de loin la meilleur
 
 ### L'ordre de grandeur en charge
 
-Un générateur produit un volume croissant d'événements par seconde, et nous observons jusqu'où le gestionnaire suit avant que la file d'attente ne grossisse.
+Un générateur écrit sur hote-c des lignes JSON neutres, sans règle associée, par paliers de 10 secondes, et nous comparons au compteur d'événements reçus par le gestionnaire (preuve 24).
+
+| Palier | Envoyés | Reçus | Ratio |
+| --- | --- | --- | --- |
+| 100 év./s | 1 000 | 1 012 | 101 % |
+| 500 év./s | 5 000 | 5 018 | 100 % |
+| 1 000 év./s | 10 000 | 8 579 | 85 % |
+| 2 000 év./s | 20 000 | 8 606 | 43 % |
+
+Le goulot n'est pas le gestionnaire : il n'a perdu aucun événement et sa file est restée vide. C'est l'agent. Wazuh limite par défaut son émission à 500 événements par seconde, avec une réserve de 5 000. Au-delà, la réserve déborde, et l'agent le signale lui-même par une alerte « Agent event queue is full. Events may be lost. » La limite se règle (`client_buffer`), mais un attaquant qui sait qu'elle existe peut noyer un hôte d'événements pour faire passer les siens : c'est une information de sécurité, pas seulement de performance.
 
 Portée de ce test, à énoncer clairement : c'est une mesure sur un poste de travail, avec des conteneurs partageant le même disque. Le chiffre obtenu ne se transpose pas à un déploiement réel. Il sert à savoir si notre démonstration tient, et à montrer que nous savons qu'un tel système a une limite.
 
